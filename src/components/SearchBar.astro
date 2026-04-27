@@ -1,0 +1,87 @@
+---
+interface Props {
+  placeholder?: string
+}
+
+const { placeholder = 'search...' } = Astro.props
+---
+
+<div class="relative w-full max-w-sm">
+  <input
+    id="search-input"
+    type="search"
+    placeholder={placeholder}
+    autocomplete="off"
+    class="w-full px-4 py-2 text-sm rounded-btn border bg-transparent focus:outline-none focus:border-[var(--text-muted)] transition-colors"
+    style="border-color:var(--border);color:var(--text);background:var(--bg-elev)"
+    aria-label={placeholder}
+  />
+  <div
+    id="search-results"
+    class="hidden absolute left-0 right-0 top-full mt-1 z-50 rounded-card border p-2 max-h-96 overflow-y-auto"
+    style="border-color:var(--border);background:var(--bg-elev)"
+    role="listbox"
+    aria-label="search results"
+  />
+</div>
+
+<script>
+  // use pagefind when available (production build)
+  // graceful no-op in dev without pagefind index
+  let pagefindLoaded = false
+
+  async function initPagefind() {
+    if (pagefindLoaded) return
+    try {
+      // @ts-ignore -- pagefind is generated at build time
+      const pf = await import('/pagefind/pagefind.js')
+      await pf.init()
+      pagefindLoaded = true
+
+      const input = document.getElementById('search-input') as HTMLInputElement
+      const results = document.getElementById('search-results') as HTMLDivElement
+
+      if (!input || !results) return
+
+      let debounce: ReturnType<typeof setTimeout>
+
+      input.addEventListener('input', () => {
+        clearTimeout(debounce)
+        const q = input.value.trim()
+        if (!q) {
+          results.innerHTML = ''
+          results.classList.add('hidden')
+          return
+        }
+        debounce = setTimeout(async () => {
+          const search = await pf.search(q)
+          if (!search.results.length) {
+            results.innerHTML = '<p class="px-3 py-2 text-sm" style="color:var(--text-muted)">no results</p>'
+            results.classList.remove('hidden')
+            return
+          }
+          const items = await Promise.all(search.results.slice(0, 8).map((r: { data: () => Promise<{ url: string; meta: { title: string }; excerpt: string }> }) => r.data()))
+          results.innerHTML = items
+            .map(item => `
+              <a href="${item.url}" class="block px-3 py-2 rounded hover:opacity-75 transition-opacity" style="color:var(--text)" role="option">
+                <div class="text-sm font-medium">${item.meta.title || item.url}</div>
+                <div class="text-xs mt-0.5" style="color:var(--text-muted)">${item.excerpt}</div>
+              </a>
+            `)
+            .join('')
+          results.classList.remove('hidden')
+        }, 200)
+      })
+
+      document.addEventListener('click', e => {
+        if (!results.contains(e.target as Node) && e.target !== input) {
+          results.classList.add('hidden')
+        }
+      })
+    } catch {
+      // pagefind not available in dev -- search is no-op
+    }
+  }
+
+  document.getElementById('search-input')?.addEventListener('focus', initPagefind, { once: true })
+</script>

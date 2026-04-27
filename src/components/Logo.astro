@@ -1,0 +1,35 @@
+---
+interface Props {
+  size?: 'sm' | 'md' | 'lg'
+  href?: string
+}
+
+const { size = 'md', href = '/' } = Astro.props
+
+const heights: Record<string, number> = { sm: 24, md: 32, lg: 48 }
+const h = heights[size] ?? 32
+---
+
+<a href={href} aria-label="declared.md home">
+  <img
+    class="dark-logo"
+    src="/assets/declared-dark-no-bg.png"
+    alt="declared.md"
+    height={h}
+    style={`height:${h}px;width:auto`}
+  />
+  <img
+    class="light-logo"
+    src="/assets/declared-light-no-bg.png"
+    alt="declared.md"
+    height={h}
+    style={`height:${h}px;width:auto`}
+  />
+</a>
+
+<style>
+  .dark .dark-logo { display: block; }
+  .dark .light-logo { display: none; }
+  .light .dark-logo { display: none; }
+  .light .light-logo { display: block; }
+</style>

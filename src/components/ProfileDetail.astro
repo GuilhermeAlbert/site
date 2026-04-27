@@ -1,0 +1,219 @@
+---
+import type { Profile } from '../lib/types.js'
+import Tag from './Tag.astro'
+import { getStringField, getArrayField, getLinks } from '../lib/data.js'
+import { tagFilterUrl } from '../lib/handle.js'
+import { renderMarkdown } from '../lib/markdown.js'
+
+interface Props {
+  profile: Profile
+  kind: 'people' | 'orgs' | 'projects'
+}
+
+const { profile, kind } = Astro.props
+
+const fm = profile.frontmatter
+const links = getLinks(profile)
+const tags = getArrayField(profile, 'tags')
+const stack = getArrayField(profile, 'stack')
+const roles = getArrayField(profile, 'roles')
+const languages = getArrayField(profile, 'languages')
+const availableFor = getArrayField(profile, 'available_for')
+const industry = getArrayField(profile, 'industry')
+const maintainedBy = getArrayField(profile, 'maintained_by')
+const bodyHtml = renderMarkdown(profile.body_preview)
+
+// fields to show in metadata table
+const metaRows: Array<{ label: string; value: string | null }> = [
+  { label: 'location', value: getStringField(profile, 'location') ?? getStringField(profile, 'headquarters') ?? null },
+  { label: 'status', value: getStringField(profile, 'status') ?? null },
+  { label: 'kind', value: getStringField(profile, 'kind_of_org') ?? getStringField(profile, 'kind_of_project') ?? null },
+  { label: 'founded', value: getStringField(profile, 'founded') ?? null },
+  { label: 'size', value: getStringField(profile, 'size') ?? null },
+  { label: 'hiring', value: fm['hiring'] === true ? 'yes' : fm['hiring'] === false ? 'no' : null },
+  { label: 'remote policy', value: getStringField(profile, 'remote_policy') ?? null },
+  { label: 'funding stage', value: getStringField(profile, 'funding_stage') ?? null },
+  { label: 'license', value: getStringField(profile, 'license') ?? null },
+  { label: 'pronouns', value: getStringField(profile, 'pronouns') ?? null },
+  { label: 'timezone', value: getStringField(profile, 'timezone') ?? null },
+].filter(r => r.value !== null)
+
+// link label overrides for presentation
+function linkLabel(key: string): string {
+  const map: Record<string, string> = {
+    github: 'github',
+    site: 'site',
+    twitter: 'twitter',
+    linkedin: 'linkedin',
+    email: 'email',
+    repo: 'repository',
+    docs: 'docs',
+    demo: 'demo',
+    careers: 'careers',
+  }
+  return map[key] ?? key
+}
+
+const indexedDate = new Date(profile.indexed_at).toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: 'numeric',
+})
+---
+
+<article data-pagefind-body>
+  <!-- header -->
+  <div class="mb-8 pb-8" style="border-bottom:1px solid var(--border)">
+    <h1 class="text-3xl font-semibold mb-1" style="color:var(--text)">{profile.name}</h1>
+    <p class="font-mono text-sm mb-3" style="color:var(--text-muted)">@{profile.handle}</p>
+    {profile.headline && (
+      <p class="text-lg" style="color:var(--text-muted)">{profile.headline}</p>
+    )}
+  </div>
+
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_280px]">
+    <!-- body -->
+    <div>
+      {bodyHtml ? (
+        <div class="prose max-w-reading" set:html={bodyHtml} />
+      ) : (
+        <p class="text-sm" style="color:var(--text-muted)">no profile body.</p>
+      )}
+
+      <!-- tags -->
+      {tags.length > 0 && (
+        <div class="mt-8 flex flex-wrap gap-2">
+          {tags.map(tag => (
+            <Tag label={tag} href={tagFilterUrl(kind, tag)} />
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- sidebar -->
+    <aside class="space-y-8">
+      <!-- links -->
+      {Object.keys(links).length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">links</h2>
+          <ul class="space-y-2">
+            {Object.entries(links).map(([key, value]) => (
+              <li>
+                <a
+                  href={value}
+                  target={key !== 'email' ? '_blank' : undefined}
+                  rel={key !== 'email' ? 'noopener noreferrer' : undefined}
+                  class="text-sm hover:opacity-75 transition-opacity"
+                  style="color:var(--text)"
+                >
+                  {linkLabel(key)}
+                  <span class="text-xs ml-1" style="color:var(--text-muted)">
+                    {value.replace(/^https?:\/\//, '').replace(/^mailto:/, '')}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <!-- metadata -->
+      {metaRows.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">about</h2>
+          <dl class="space-y-2">
+            {metaRows.map(({ label, value }) => (
+              <div class="flex justify-between gap-3 text-sm">
+                <dt style="color:var(--text-muted)">{label}</dt>
+                <dd class="text-right font-mono text-xs" style="color:var(--text)">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <!-- arrays -->
+      {stack.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">stack</h2>
+          <div class="flex flex-wrap gap-1.5">
+            {stack.map(s => <Tag label={s} />)}
+          </div>
+        </section>
+      )}
+
+      {roles.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">roles</h2>
+          <div class="flex flex-wrap gap-1.5">
+            {roles.map(r => <Tag label={r} />)}
+          </div>
+        </section>
+      )}
+
+      {availableFor.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">available for</h2>
+          <div class="flex flex-wrap gap-1.5">
+            {availableFor.map(a => <Tag label={a} />)}
+          </div>
+        </section>
+      )}
+
+      {languages.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">languages</h2>
+          <div class="flex flex-wrap gap-1.5">
+            {languages.map(l => <Tag label={l} />)}
+          </div>
+        </section>
+      )}
+
+      {industry.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">industry</h2>
+          <div class="flex flex-wrap gap-1.5">
+            {industry.map(i => <Tag label={i} />)}
+          </div>
+        </section>
+      )}
+
+      {maintainedBy.length > 0 && (
+        <section>
+          <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">maintained by</h2>
+          <div class="space-y-1">
+            {maintainedBy.map(m => (
+              <a
+                href={`https://github.com/${m}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="block text-sm font-mono hover:opacity-75 transition-opacity"
+                style="color:var(--text)"
+              >
+                @{m}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- source info -->
+      <section style="border-top:1px solid var(--border);padding-top:1.5rem">
+        <h2 class="text-xs font-mono uppercase tracking-widest mb-3" style="color:var(--text-muted)">source</h2>
+        <div class="space-y-2 text-xs" style="color:var(--text-muted)">
+          <div>
+            <a
+              href={profile.source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono hover:opacity-75 transition-opacity break-all"
+              style="color:var(--text-muted)"
+            >
+              {profile.source.repo}/{profile.source.path}
+            </a>
+          </div>
+          <div>indexed {indexedDate}</div>
+          <div class="font-mono">{profile.source.location_type.replace(/_/g, ' ')}</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</article>

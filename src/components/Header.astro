@@ -1,0 +1,51 @@
+---
+import Logo from './Logo.astro'
+import ThemeToggle from './ThemeToggle.astro'
+
+const links = [
+  { href: '/people', label: 'people' },
+  { href: '/orgs', label: 'orgs' },
+  { href: '/projects', label: 'projects' },
+]
+
+const current = Astro.url.pathname
+---
+
+<header style="border-bottom:1px solid var(--border);background:var(--bg)">
+  <div class="mx-auto max-w-site px-6 h-14 flex items-center justify-between gap-6">
+    <Logo size="sm" />
+
+    <nav aria-label="main navigation" class="flex items-center gap-1">
+      {links.map(link => (
+        <a
+          href={link.href}
+          class:list={[
+            'px-3 py-1.5 text-sm rounded-btn transition-colors',
+            current.startsWith(link.href)
+              ? 'font-medium'
+              : 'hover:opacity-75',
+          ]}
+          style={current.startsWith(link.href)
+            ? 'color:var(--text)'
+            : 'color:var(--text-muted)'}
+          aria-current={current.startsWith(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+
+      <a
+        href="https://github.com/declared-md/spec"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3 py-1.5 text-sm transition-colors hover:opacity-75"
+        style="color:var(--text-muted)"
+        aria-label="spec on github (opens in new tab)"
+      >
+        spec
+      </a>
+    </nav>
+
+    <ThemeToggle />
+  </div>
+</header>

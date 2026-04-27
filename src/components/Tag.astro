@@ -1,0 +1,25 @@
+---
+interface Props {
+  label: string
+  href?: string
+}
+
+const { label, href } = Astro.props
+---
+
+{href ? (
+  <a
+    href={href}
+    class="inline-block px-2 py-0.5 text-xs font-mono rounded-btn border transition-colors hover:opacity-75"
+    style="border-color:var(--border);color:var(--text-muted);background:var(--bg-elev)"
+  >
+    {label}
+  </a>
+) : (
+  <span
+    class="inline-block px-2 py-0.5 text-xs font-mono rounded-btn border"
+    style="border-color:var(--border);color:var(--text-muted);background:var(--bg-elev)"
+  >
+    {label}
+  </span>
+)}

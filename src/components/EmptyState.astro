@@ -1,0 +1,38 @@
+---
+interface Props {
+  kind: 'people' | 'orgs' | 'projects'
+  filtered?: boolean
+}
+
+const { kind, filtered = false } = Astro.props
+
+const standardMap = {
+  people: 'whoami.md',
+  orgs: 'whois.md',
+  projects: 'whatis.md',
+}
+
+const standard = standardMap[kind]
+---
+
+<div class="py-24 text-center" style="color:var(--text-muted)">
+  {filtered ? (
+    <p class="text-sm">no results match this filter.</p>
+  ) : (
+    <div class="space-y-3">
+      <p class="text-sm">no {kind} indexed yet.</p>
+      <p class="text-sm">
+        publish a <code class="text-xs">{standard}</code> to your GitHub repo to appear here.
+      </p>
+      <a
+        href="https://github.com/declared-md/spec"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-block mt-2 text-sm hover:opacity-75 transition-colors underline underline-offset-4"
+        style="color:var(--text-muted)"
+      >
+        read the spec
+      </a>
+    </div>
+  )}
+</div>

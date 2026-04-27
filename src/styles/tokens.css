@@ -1,0 +1,23 @@
+/* design tokens from DESIGN.md — dark mode (default) */
+:root,
+.dark {
+  --bg: #0e0d0c;
+  --bg-elev: #161513;
+  --text: #f4f1ec;
+  --text-muted: #a8a29a;
+  --border: #2a2724;
+
+  /* semantic */
+  --ok: #7cb87a;
+  --warn: #d4a547;
+  --err: #c75a5a;
+}
+
+/* light mode overrides */
+.light {
+  --bg: #faf9f6;
+  --bg-elev: #ffffff;
+  --text: #1a1816;
+  --text-muted: #6b6760;
+  --border: #e8e4dd;
+}

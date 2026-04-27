@@ -1,0 +1,33 @@
+---
+import Layout from '../../components/Layout.astro'
+import ProfileDetail from '../../components/ProfileDetail.astro'
+import { fetchOrgs } from '../../lib/data.js'
+import type { Profile } from '../../lib/types.js'
+
+export async function getStaticPaths() {
+  const orgs = await fetchOrgs()
+  return orgs.map(p => ({
+    params: { handle: p.handle },
+    props: { profile: p },
+  }))
+}
+
+interface Props { profile: Profile }
+const { profile } = Astro.props
+---
+
+<Layout
+  title={`${profile.name} | orgs | declared.md`}
+  description={profile.headline ?? `${profile.name}'s whois.md profile`}
+>
+  <div class="mb-6">
+    <a
+      href="/orgs"
+      class="text-xs font-mono hover:opacity-75 transition-opacity"
+      style="color:var(--text-muted)"
+    >
+      &larr; all orgs
+    </a>
+  </div>
+  <ProfileDetail profile={profile} kind="orgs" />
+</Layout>

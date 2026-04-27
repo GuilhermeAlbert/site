@@ -1,0 +1,61 @@
+---
+import Layout from '../../components/Layout.astro'
+import ProfileCard from '../../components/ProfileCard.astro'
+import SearchBar from '../../components/SearchBar.astro'
+import EmptyState from '../../components/EmptyState.astro'
+import { fetchOrgs } from '../../lib/data.js'
+
+const orgs = await fetchOrgs()
+const tag = Astro.url.searchParams.get('tag')
+const location = Astro.url.searchParams.get('location')
+
+let filtered = orgs
+if (tag) {
+  filtered = filtered.filter(p => {
+    const tags = p.frontmatter['tags']
+    return Array.isArray(tags) && tags.includes(tag)
+  })
+}
+if (location) {
+  filtered = filtered.filter(p => {
+    const loc = p.frontmatter['headquarters'] ?? p.frontmatter['location']
+    return typeof loc === 'string' && loc.toLowerCase().includes(location.toLowerCase())
+  })
+}
+
+const isFiltered = Boolean(tag || location)
+---
+
+<Layout
+  title="orgs | declared.md"
+  description="browse whois.md profiles -- organizations that have published their identity on GitHub"
+>
+  <div class="flex items-center justify-between gap-6 mb-8">
+    <div>
+      <h1 class="text-2xl font-semibold" style="color:var(--text)">orgs</h1>
+      <p class="text-sm mt-1" style="color:var(--text-muted)">
+        {orgs.length} {orgs.length === 1 ? 'org' : 'orgs'} indexed
+      </p>
+    </div>
+    <SearchBar placeholder="search orgs..." />
+  </div>
+
+  {isFiltered && (
+    <div class="mb-6 flex items-center gap-3 text-sm" style="color:var(--text-muted)">
+      <span>filtered by:</span>
+      {tag && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{tag}</code>}
+      {location && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{location}</code>}
+      <a href="/orgs" class="hover:opacity-75 transition-opacity underline underline-offset-4 text-xs">clear</a>
+    </div>
+  )}
+
+  {filtered.length === 0 ? (
+    <EmptyState kind="orgs" filtered={isFiltered} />
+  ) : (
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {filtered.map(profile => (
+        <ProfileCard profile={profile} kind="orgs" />
+      ))}
+    </div>
+  )}
+</Layout>

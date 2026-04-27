@@ -1,0 +1,58 @@
+---
+import Layout from '../../components/Layout.astro'
+import ProfileCard from '../../components/ProfileCard.astro'
+import SearchBar from '../../components/SearchBar.astro'
+import EmptyState from '../../components/EmptyState.astro'
+import { fetchProjects } from '../../lib/data.js'
+
+const projects = await fetchProjects()
+const tag = Astro.url.searchParams.get('tag')
+const status = Astro.url.searchParams.get('status')
+
+let filtered = projects
+if (tag) {
+  filtered = filtered.filter(p => {
+    const tags = p.frontmatter['tags']
+    return Array.isArray(tags) && tags.includes(tag)
+  })
+}
+if (status) {
+  filtered = filtered.filter(p => p.frontmatter['status'] === status)
+}
+
+const isFiltered = Boolean(tag || status)
+---
+
+<Layout
+  title="projects | declared.md"
+  description="browse whatis.md profiles -- open source projects and tools that have published their identity on GitHub"
+>
+  <div class="flex items-center justify-between gap-6 mb-8">
+    <div>
+      <h1 class="text-2xl font-semibold" style="color:var(--text)">projects</h1>
+      <p class="text-sm mt-1" style="color:var(--text-muted)">
+        {projects.length} {projects.length === 1 ? 'project' : 'projects'} indexed
+      </p>
+    </div>
+    <SearchBar placeholder="search projects..." />
+  </div>
+
+  {isFiltered && (
+    <div class="mb-6 flex items-center gap-3 text-sm" style="color:var(--text-muted)">
+      <span>filtered by:</span>
+      {tag && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{tag}</code>}
+      {status && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{status}</code>}
+      <a href="/projects" class="hover:opacity-75 transition-opacity underline underline-offset-4 text-xs">clear</a>
+    </div>
+  )}
+
+  {filtered.length === 0 ? (
+    <EmptyState kind="projects" filtered={isFiltered} />
+  ) : (
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {filtered.map(profile => (
+        <ProfileCard profile={profile} kind="projects" />
+      ))}
+    </div>
+  )}
+</Layout>

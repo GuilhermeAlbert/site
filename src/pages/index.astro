@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import Logo from '../components/Logo.astro'
+---
+
+<BaseLayout
+  title="declared.md"
+  description="three markdown files. publish who you are, what your org does, what your project is. we index them."
+>
+  <Header />
+  <main id="main-content">
+    <!-- hero -->
+    <section class="mx-auto max-w-site px-6 pt-24 pb-20 text-center">
+      <div class="flex justify-center mb-10">
+        <Logo size="lg" href="/" />
+      </div>
+      <h1 class="text-4xl font-semibold mb-4 max-w-2xl mx-auto leading-tight" style="color:var(--text)">
+        self-hosted public profiles in markdown
+      </h1>
+      <p class="text-lg max-w-xl mx-auto mb-10" style="color:var(--text-muted)">
+        three files, three subjects. publish to your GitHub repo. we index the rest.
+      </p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <a
+          href="/people"
+          class="px-5 py-2.5 text-sm font-medium rounded-btn border transition-colors hover:opacity-80"
+          style="border-color:var(--text);color:var(--text);background:transparent"
+        >
+          browse people
+        </a>
+        <a
+          href="https://github.com/declared-md/spec"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-5 py-2.5 text-sm font-medium rounded-btn border transition-colors hover:opacity-80"
+          style="border-color:var(--border);color:var(--text-muted);background:var(--bg-elev)"
+        >
+          read the spec
+        </a>
+      </div>
+    </section>
+
+    <!-- three standards -->
+    <section class="mx-auto max-w-site px-6 pb-24">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a
+          href="/people"
+          class="block rounded-card border p-6 transition-colors hover:border-[var(--text-muted)] group"
+          style="border-color:var(--border);background:var(--bg-elev)"
+        >
+          <div class="mb-4">
+            <img
+              src="/assets/whoami-dark-no-bg.png"
+              alt="whoami.md"
+              class="dark-img"
+              height="28"
+              style="height:28px;width:auto"
+            />
+            <img
+              src="/assets/whoami-light-no-bg.png"
+              alt="whoami.md"
+              class="light-img"
+              height="28"
+              style="height:28px;width:auto"
+            />
+          </div>
+          <p class="text-sm mb-4" style="color:var(--text-muted)">
+            for individuals. publish your skills, status, and links in one file that lives in your GitHub profile repo.
+          </p>
+          <span class="text-xs font-mono" style="color:var(--text-muted)">
+            browse people &rarr;
+          </span>
+        </a>
+
+        <a
+          href="/orgs"
+          class="block rounded-card border p-6 transition-colors hover:border-[var(--text-muted)] group"
+          style="border-color:var(--border);background:var(--bg-elev)"
+        >
+          <div class="mb-4">
+            <img
+              src="/assets/whois-dark-no-bg.png"
+              alt="whois.md"
+              class="dark-img"
+              height="28"
+              style="height:28px;width:auto"
+            />
+            <img
+              src="/assets/whois-light-no-bg.png"
+              alt="whois.md"
+              class="light-img"
+              height="28"
+              style="height:28px;width:auto"
+            />
+          </div>
+          <p class="text-sm mb-4" style="color:var(--text-muted)">
+            for organizations. declare who you are, what you build, and whether you're hiring -- in your own repo.
+          </p>
+          <span class="text-xs font-mono" style="color:var(--text-muted)">
+            browse orgs &rarr;
+          </span>
+        </a>
+
+        <a
+          href="/projects"
+          class="block rounded-card border p-6 transition-colors hover:border-[var(--text-muted)] group"
+          style="border-color:var(--border);background:var(--bg-elev)"
+        >
+          <div class="mb-4">
+            <img
+              src="/assets/whatis-dark-no-bg.png"
+              alt="whatis.md"
+              class="dark-img"
+              height="28"
+              style="height:28px;width:auto"
+            />
+            <img
+              src="/assets/whatis-light-no-bg.png"
+              alt="whatis.md"
+              class="light-img"
+              height="28"
+              style="height:28px;width:auto"
+            />
+          </div>
+          <p class="text-sm mb-4" style="color:var(--text-muted)">
+            for projects. document what your project is, its status, license, and who maintains it.
+          </p>
+          <span class="text-xs font-mono" style="color:var(--text-muted)">
+            browse projects &rarr;
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- how it works -->
+    <section
+      class="mx-auto max-w-site px-6 py-16 mb-16 rounded-card border"
+      style="border-color:var(--border);background:var(--bg-elev)"
+    >
+      <h2 class="text-xs font-mono uppercase tracking-widest mb-8" style="color:var(--text-muted)">
+        how it works
+      </h2>
+      <ol class="grid grid-cols-1 sm:grid-cols-3 gap-8 list-none">
+        <li>
+          <div class="text-2xl font-mono font-semibold mb-2" style="color:var(--text)">01</div>
+          <h3 class="font-medium mb-2" style="color:var(--text)">create a file</h3>
+          <p class="text-sm" style="color:var(--text-muted)">
+            create <code>whoami.md</code>, <code>whois.md</code>, or <code>whatis.md</code> in your GitHub repo. follow the schema.
+          </p>
+        </li>
+        <li>
+          <div class="text-2xl font-mono font-semibold mb-2" style="color:var(--text)">02</div>
+          <h3 class="font-medium mb-2" style="color:var(--text)">push to GitHub</h3>
+          <p class="text-sm" style="color:var(--text-muted)">
+            the file lives in your repo. you own it. anyone can read it. no accounts, no dashboards.
+          </p>
+        </li>
+        <li>
+          <div class="text-2xl font-mono font-semibold mb-2" style="color:var(--text)">03</div>
+          <h3 class="font-medium mb-2" style="color:var(--text)">appear in the directory</h3>
+          <p class="text-sm" style="color:var(--text-muted)">
+            our daily indexer finds your file, validates it, and adds you to the public directory.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- get started -->
+    <section class="mx-auto max-w-site px-6 pb-24 text-center">
+      <h2 class="text-xl font-semibold mb-3" style="color:var(--text)">start with the validator</h2>
+      <p class="text-sm mb-6 max-w-md mx-auto" style="color:var(--text-muted)">
+        use the CLI to create and validate your file before publishing.
+      </p>
+      <pre class="inline-block text-left text-sm px-5 py-3 rounded-card border" style="border-color:var(--border);background:var(--bg-elev);color:var(--text-muted)"><code>npx declared-md init whoami</code></pre>
+      <div class="mt-6 flex flex-wrap gap-3 justify-center">
+        <a
+          href="https://github.com/declared-md/validator"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm hover:opacity-75 transition-opacity underline underline-offset-4"
+          style="color:var(--text-muted)"
+        >
+          validator on github
+        </a>
+        <a
+          href="https://github.com/declared-md/spec"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm hover:opacity-75 transition-opacity underline underline-offset-4"
+          style="color:var(--text-muted)"
+        >
+          read the full spec
+        </a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .dark .dark-img { display: block; }
+  .dark .light-img { display: none; }
+  .light .dark-img { display: none; }
+  .light .light-img { display: block; }
+</style>
