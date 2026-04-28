@@ -19,6 +19,10 @@ const tags = getArrayField(profile, 'tags').slice(0, 3)
   class="block rounded-card border p-5 transition-colors hover:border-[var(--text-muted)] group"
   style="border-color:var(--border);background:var(--bg-elev)"
   data-pagefind-body
+  data-profile-card
+  data-tags={JSON.stringify(getArrayField(profile, 'tags'))}
+  data-location={getStringField(profile, 'location') ?? getStringField(profile, 'headquarters') ?? ''}
+  data-status={getStringField(profile, 'status') ?? ''}
 >
   <a href={`/${kind}/${profile.handle}`} class="block" style="color:inherit">
     <div class="flex items-start justify-between gap-3 mb-2">

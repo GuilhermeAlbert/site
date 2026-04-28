@@ -6,21 +6,6 @@ import EmptyState from '../../components/EmptyState.astro'
 import { fetchProjects } from '../../lib/data.js'
 
 const projects = await fetchProjects()
-const tag = Astro.url.searchParams.get('tag')
-const status = Astro.url.searchParams.get('status')
-
-let filtered = projects
-if (tag) {
-  filtered = filtered.filter(p => {
-    const tags = p.frontmatter['tags']
-    return Array.isArray(tags) && tags.includes(tag)
-  })
-}
-if (status) {
-  filtered = filtered.filter(p => p.frontmatter['status'] === status)
-}
-
-const isFiltered = Boolean(tag || status)
 ---
 
 <Layout
@@ -37,22 +22,63 @@ const isFiltered = Boolean(tag || status)
     <SearchBar placeholder="search projects..." />
   </div>
 
-  {isFiltered && (
-    <div class="mb-6 flex items-center gap-3 text-sm" style="color:var(--text-muted)">
-      <span>filtered by:</span>
-      {tag && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{tag}</code>}
-      {status && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{status}</code>}
-      <a href="/projects" class="hover:opacity-75 transition-opacity underline underline-offset-4 text-xs">clear</a>
-    </div>
-  )}
+  <div id="filter-bar" hidden class="mb-6 flex items-center gap-3 text-sm" style="color:var(--text-muted)">
+    <span>filtered by:</span>
+    <code id="filter-tag" hidden class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)"></code>
+    <code id="filter-status" hidden class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)"></code>
+    <a href="/projects" class="hover:opacity-75 transition-opacity underline underline-offset-4 text-xs">clear</a>
+  </div>
 
-  {filtered.length === 0 ? (
-    <EmptyState kind="projects" filtered={isFiltered} />
+  {projects.length === 0 ? (
+    <EmptyState kind="projects" filtered={false} />
   ) : (
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {filtered.map(profile => (
+    <div id="profile-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {projects.map(profile => (
         <ProfileCard profile={profile} kind="projects" />
       ))}
     </div>
   )}
+
+  <div id="empty-filtered" hidden>
+    <EmptyState kind="projects" filtered={true} />
+  </div>
 </Layout>
+
+<script is:inline>
+  ;(function () {
+    const params = new URLSearchParams(window.location.search)
+    const tag = params.get('tag')
+    const status = params.get('status')
+    if (!tag && !status) return
+
+    const bar = document.getElementById('filter-bar')
+    if (bar) bar.removeAttribute('hidden')
+
+    const tagEl = document.getElementById('filter-tag')
+    const statusEl = document.getElementById('filter-status')
+    if (tag && tagEl) { tagEl.textContent = tag; tagEl.removeAttribute('hidden') }
+    if (status && statusEl) { statusEl.textContent = status; statusEl.removeAttribute('hidden') }
+
+    let visibleCount = 0
+    document.querySelectorAll('[data-profile-card]').forEach(function (card) {
+      const el = /** @type {HTMLElement} */ (card)
+      const cardTags = JSON.parse(el.dataset.tags || '[]')
+      const cardStatus = el.dataset.status || ''
+      const match =
+        (!tag || cardTags.includes(tag)) &&
+        (!status || cardStatus === status)
+      if (!match) {
+        el.hidden = true
+      } else {
+        visibleCount++
+      }
+    })
+
+    if (visibleCount === 0) {
+      const grid = document.getElementById('profile-grid')
+      const emptyFiltered = document.getElementById('empty-filtered')
+      if (grid) grid.hidden = true
+      if (emptyFiltered) emptyFiltered.removeAttribute('hidden')
+    }
+  })()
+</script>

@@ -6,24 +6,6 @@ import EmptyState from '../../components/EmptyState.astro'
 import { fetchOrgs } from '../../lib/data.js'
 
 const orgs = await fetchOrgs()
-const tag = Astro.url.searchParams.get('tag')
-const location = Astro.url.searchParams.get('location')
-
-let filtered = orgs
-if (tag) {
-  filtered = filtered.filter(p => {
-    const tags = p.frontmatter['tags']
-    return Array.isArray(tags) && tags.includes(tag)
-  })
-}
-if (location) {
-  filtered = filtered.filter(p => {
-    const loc = p.frontmatter['headquarters'] ?? p.frontmatter['location']
-    return typeof loc === 'string' && loc.toLowerCase().includes(location.toLowerCase())
-  })
-}
-
-const isFiltered = Boolean(tag || location)
 ---
 
 <Layout
@@ -40,22 +22,63 @@ const isFiltered = Boolean(tag || location)
     <SearchBar placeholder="search orgs..." />
   </div>
 
-  {isFiltered && (
-    <div class="mb-6 flex items-center gap-3 text-sm" style="color:var(--text-muted)">
-      <span>filtered by:</span>
-      {tag && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{tag}</code>}
-      {location && <code class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)">{location}</code>}
-      <a href="/orgs" class="hover:opacity-75 transition-opacity underline underline-offset-4 text-xs">clear</a>
-    </div>
-  )}
+  <div id="filter-bar" hidden class="mb-6 flex items-center gap-3 text-sm" style="color:var(--text-muted)">
+    <span>filtered by:</span>
+    <code id="filter-tag" hidden class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)"></code>
+    <code id="filter-location" hidden class="text-xs px-2 py-0.5 rounded border" style="border-color:var(--border);background:var(--bg-elev)"></code>
+    <a href="/orgs" class="hover:opacity-75 transition-opacity underline underline-offset-4 text-xs">clear</a>
+  </div>
 
-  {filtered.length === 0 ? (
-    <EmptyState kind="orgs" filtered={isFiltered} />
+  {orgs.length === 0 ? (
+    <EmptyState kind="orgs" filtered={false} />
   ) : (
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {filtered.map(profile => (
+    <div id="profile-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {orgs.map(profile => (
         <ProfileCard profile={profile} kind="orgs" />
       ))}
     </div>
   )}
+
+  <div id="empty-filtered" hidden>
+    <EmptyState kind="orgs" filtered={true} />
+  </div>
 </Layout>
+
+<script is:inline>
+  ;(function () {
+    const params = new URLSearchParams(window.location.search)
+    const tag = params.get('tag')
+    const location = params.get('location')
+    if (!tag && !location) return
+
+    const bar = document.getElementById('filter-bar')
+    if (bar) bar.removeAttribute('hidden')
+
+    const tagEl = document.getElementById('filter-tag')
+    const locEl = document.getElementById('filter-location')
+    if (tag && tagEl) { tagEl.textContent = tag; tagEl.removeAttribute('hidden') }
+    if (location && locEl) { locEl.textContent = location; locEl.removeAttribute('hidden') }
+
+    let visibleCount = 0
+    document.querySelectorAll('[data-profile-card]').forEach(function (card) {
+      const el = /** @type {HTMLElement} */ (card)
+      const cardTags = JSON.parse(el.dataset.tags || '[]')
+      const cardLocation = el.dataset.location || ''
+      const match =
+        (!tag || cardTags.includes(tag)) &&
+        (!location || cardLocation.toLowerCase().includes(location.toLowerCase()))
+      if (!match) {
+        el.hidden = true
+      } else {
+        visibleCount++
+      }
+    })
+
+    if (visibleCount === 0) {
+      const grid = document.getElementById('profile-grid')
+      const emptyFiltered = document.getElementById('empty-filtered')
+      if (grid) grid.hidden = true
+      if (emptyFiltered) emptyFiltered.removeAttribute('hidden')
+    }
+  })()
+</script>
