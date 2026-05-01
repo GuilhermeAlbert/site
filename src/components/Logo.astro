@@ -13,14 +13,14 @@ const h = heights[size] ?? 32
 <a href={href} aria-label="declared.md home">
   <img
     class="dark-logo"
-    src="/assets/declared-dark-no-bg.png"
+    src={`${import.meta.env.BASE_URL}assets/declared-dark-no-bg.png`}
     alt="declared.md"
     height={h}
     style={`height:${h}px;width:auto`}
   />
   <img
     class="light-logo"
-    src="/assets/declared-light-no-bg.png"
+    src={`${import.meta.env.BASE_URL}assets/declared-light-no-bg.png`}
     alt="declared.md"
     height={h}
     style={`height:${h}px;width:auto`}
